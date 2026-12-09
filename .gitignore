@@ -1,0 +1,30 @@
+# Build output
+build/
+.gradle/
+.kotlin/
+*.apk
+*.aab
+
+# Machine-specific
+local.properties
+.DS_Store
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Signing keys - never commit
+*.jks
+*.keystore
+keystore.properties
+
+# Internal working notes (kept locally, not part of the repository)
+ROADMAP.md
+DEVELOPMENT.md
+TEST_REPORT.md
+MILESTONE_*.md
+docs/screenshots/
+
+# Assistant tooling
+.claude/

@@ -1,0 +1,40 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Pixel speech bubble with a notification badge, drawn on a 3-unit grid. -->
+    <path
+        android:fillColor="#2F6E95"
+        android:pathData="M36,42h36v27h-36z M33,45h42v21h-42z M39,69h15v3h-15z M39,72h12v3h-12z M39,75h9v3h-9z M39,78h6v3h-6z" />
+    <path
+        android:fillColor="#1F2A52"
+        android:pathData="M33,39h36v27h-36z M30,42h42v21h-42z M36,66h15v3h-15z M36,69h12v3h-12z M36,72h9v3h-9z M36,75h6v3h-6z" />
+    <path
+        android:fillColor="#FBF3DC"
+        android:pathData="M36,42h30v21h-30z M33,45h36v15h-36z M39,63h9v6h-9z M39,69h6v3h-6z M39,72h3v3h-3z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,42h30v3h-30z" />
+    <path
+        android:fillColor="#E3D5B0"
+        android:pathData="M36,60h30v3h-30z" />
+    <path
+        android:fillColor="#FBF3DC"
+        android:pathData="M39,60h9v3h-9z" />
+    <path
+        android:fillColor="#1F2A52"
+        android:pathData="M39,48h6v6h-6z M48,48h6v6h-6z M57,48h6v6h-6z" />
+    <path
+        android:fillColor="#1F2A52"
+        android:pathData="M63,30h12v18h-12z M60,33h18v12h-18z" />
+    <path
+        android:fillColor="#FFD866"
+        android:pathData="M63,33h12v12h-12z" />
+    <path
+        android:fillColor="#FFF0B0"
+        android:pathData="M63,33h12v3h-12z" />
+    <path
+        android:fillColor="#E0B040"
+        android:pathData="M63,42h12v3h-12z" />
+</vector>

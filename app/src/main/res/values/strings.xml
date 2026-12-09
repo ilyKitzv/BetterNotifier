@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_service_description">Lets Better Notifier notice the button shortcut you set on its REPLY page, so the last conversation can be opened while a game is running. It only compares pressed buttons with your shortcut; it does not read the screen and stores nothing. Its one gesture is a single tap on its own reply view on the lower screen, so the keyboard can open there.</string>
+</resources>
