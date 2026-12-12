@@ -27,7 +27,12 @@ data class ToastContent(
     val senderIcon: Icon? = null,
     val reply: ReplyTarget? = null,
     val history: List<ChatLine> = emptyList(),
+    val notificationKey: String? = null,
+    val timestamp: Long = 0,
+    val count: Int = 1,
 ) {
+    val displayHeader get() = if (count > 1) "($count) $header" else header
+
     companion object {
         /** Fixed content used by the test buttons and the ADB trigger. */
         val MOCK = ToastContent(

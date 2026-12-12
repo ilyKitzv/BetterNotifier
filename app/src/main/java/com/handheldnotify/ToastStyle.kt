@@ -108,28 +108,29 @@ enum class ToastCorner(val top: Boolean, val left: Boolean, val label: String) {
     }
 }
 
-/**
- * Dark or light colours of a toast. Kept separately for each [ToastStyle], so both styles start
- * with the look they always had: MODERN dark, RETRO light.
- */
+/** Both renderers share the active style's previous choice on first use. */
 enum class ToastTheme {
-    DARK,
-    LIGHT;
+    DARK, LIGHT;
 
     companion object {
-        private const val PREFS = "betternotifier"
-        private const val KEY = "toast_theme_"
+        private const val KEY = "toast_theme"
 
-        fun load(context: Context, style: ToastStyle): ToastTheme {
-            val saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getString(KEY + style.name, null)
-            return entries.firstOrNull { it.name == saved }
-                ?: if (style == ToastStyle.MODERN) DARK else LIGHT
+        fun load(context: Context): ToastTheme {
+            val prefs = context.getSharedPreferences("betternotifier", Context.MODE_PRIVATE)
+            prefs.getString(KEY, null)?.let { value ->
+                entries.firstOrNull { it.name == value }?.let { return it }
+            }
+            val style = ToastStyle.load(context)
+            val old = prefs.getString("toast_theme_$style", null)
+            val theme = entries.firstOrNull { it.name == old }
+                ?: if (style == ToastStyle.RETRO) LIGHT else DARK
+            save(context, theme)
+            return theme
         }
 
-        fun save(context: Context, style: ToastStyle, theme: ToastTheme) {
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit().putString(KEY + style.name, theme.name).apply()
+        fun save(context: Context, theme: ToastTheme) {
+            context.getSharedPreferences("betternotifier", Context.MODE_PRIVATE)
+                .edit().putString(KEY, theme.name).apply()
         }
     }
 }

@@ -2,7 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <!-- Only to tell "offline" before a reply is handed over; the app itself never goes online. -->
+    <!-- Only the user-triggered release check contacts GitHub. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Lets the APPS page list installed apps that have a launcher entry. -->

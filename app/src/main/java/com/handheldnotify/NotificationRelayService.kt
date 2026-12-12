@@ -12,7 +12,10 @@ import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
-import java.util.Objects
+import android.content.BroadcastReceiver
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.PowerManager
 
 /**
  * Turns notifications from the apps picked on the APPS page into toasts.
@@ -22,8 +25,30 @@ import java.util.Objects
  */
 class NotificationRelayService : NotificationListenerService() {
 
-    private var lastKey: String? = null
-    private var lastSignature = 0
+    private val seen = NotificationHistory()
+    private val screenOff = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_SCREEN_OFF) {
+                OverlayController.dismissNow("screen off")
+                Log.i(TAG, "Queue cleared on screen off")
+            }
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF))
+    }
+
+    override fun onDestroy() {
+        unregisterReceiver(screenOff)
+        super.onDestroy()
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        seen.remove(sbn.key)
+        OverlayController.cancelWaiting(sbn.key)
+    }
 
     override fun onListenerConnected() {
         Log.i(TAG, "Notification listener connected")
@@ -92,6 +117,13 @@ class NotificationRelayService : NotificationListenerService() {
         if (sbn.isOngoing) return
         if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
 
+        val timestamp = notification.`when`.takeIf { it > 0 }?.let { minOf(it, sbn.postTime) } ?: sbn.postTime
+        if (expired(timestamp, System.currentTimeMillis()) ||
+            !getSystemService(PowerManager::class.java).isInteractive
+        ) {
+            Log.i(TAG, "Skipped old or sleeping notification")
+            return
+        }
         val extras = notification.extras
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
@@ -121,10 +153,10 @@ class NotificationRelayService : NotificationListenerService() {
         }
 
         // Apps often re-post the same notification unchanged; show it once.
-        val signature = Objects.hash(title, text)
-        if (sbn.key == lastKey && signature == lastSignature) return
-        lastKey = sbn.key
-        lastSignature = signature
+        if (!seen.accept(sbn.key, title, text)) {
+            Log.i(TAG, "Duplicate notification skipped")
+            return
+        }
 
         if (!Settings.canDrawOverlays(this)) {
             Log.w(TAG, "Notification from $pkg not shown: overlay permission missing")
@@ -155,6 +187,8 @@ class NotificationRelayService : NotificationListenerService() {
                 senderIcon = notification.getLargeIcon() ?: messagingSenderIcon(notification),
                 reply = reply,
                 history = history,
+                notificationKey = sbn.key,
+                timestamp = timestamp,
             ),
             queue = true,
         )

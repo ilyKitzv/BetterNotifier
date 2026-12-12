@@ -251,7 +251,7 @@ object OverlayController {
         if (root != null && !replyOpen) {
             val style = ToastStyle.load(appContext)
             Log.i(TAG, "$why (${recent.size} recent conversations)")
-            openReply(appContext, style, ToastTheme.load(appContext, style), content)
+            openReply(appContext, style, ToastTheme.load(appContext), content)
         }
     }
 
@@ -300,7 +300,21 @@ object OverlayController {
         if (Looper.myLooper() == Looper.getMainLooper()) work.run() else mainHandler.post(work)
     }
 
+    fun cancelWaiting(key: String) {
+        if (waiting.removeAll { it.content.notificationKey == key }) {
+            Log.i(TAG, "Cancelled queued notification")
+        }
+    }
+
     private fun enqueue(item: Waiting) {
+        val key = item.content.notificationKey
+        val index = waiting.indexOfFirst { key != null && it.content.notificationKey == key }
+        if (index >= 0) {
+            val merged = item.content.copy(count = waiting[index].content.count + 1)
+            waiting[index] = Waiting(item.context, item.displayId, merged)
+            Log.i(TAG, "Grouped waiting notifications: ${merged.count}")
+            return
+        }
         waiting.addLast(item)
         while (waiting.size > MAX_WAITING) waiting.removeFirst()
         Log.i(TAG, "Toast queued (${waiting.size} waiting)")
@@ -315,6 +329,9 @@ object OverlayController {
     }
 
     private fun showNextWaiting() {
+        while (waiting.isNotEmpty() && expired(waiting.first().content.timestamp, System.currentTimeMillis())) {
+            waiting.removeFirst()
+        }
         val next = waiting.removeFirstOrNull() ?: return
         showOnMain(next.context, next.displayId, next.content, queue = false, keepWaiting = true)
     }
@@ -368,6 +385,15 @@ object OverlayController {
             NotificationRelayService.markRead(appContext, openKey)
             restartReplyIdle()
             Log.i(TAG, "Reply view updated with a new message (${content.history.size} lines)")
+            return
+        }
+        val visible = visibleContent
+        if (queue && root != null && !leaving && !replyOpen && visible != null &&
+            content.notificationKey != null && content.notificationKey == visible.notificationKey
+        ) {
+            val merged = content.copy(count = visible.count + 1)
+            Log.i(TAG, "Grouped visible notifications: ${merged.count}")
+            showOnMain(appContext, requestedDisplayId, merged, queue = false, keepWaiting = true)
             return
         }
         if (queue && root != null) {
@@ -448,7 +474,7 @@ object OverlayController {
         // +1: the toast lives at the right edge and enters / leaves to the right; -1: left.
         val side = if (corner.left) -1 else 1
         edgeSide = side
-        val theme = ToastTheme.load(appContext, style)
+        val theme = ToastTheme.load(appContext)
         // The card sits in a column so the reply panel can open under it. The column is what
         // slides and gets dragged.
         val cardView = LinearLayout(windowContext).apply {
@@ -1011,7 +1037,7 @@ object OverlayController {
         context: Context,
         style: ToastStyle,
         content: ToastContent = ToastContent.MOCK,
-        theme: ToastTheme = ToastTheme.load(context, style),
+        theme: ToastTheme = ToastTheme.load(context),
     ): View {
         val card = when (style) {
             ToastStyle.MODERN -> buildModernCard(context, content, theme)
@@ -1130,7 +1156,7 @@ object OverlayController {
         val texts = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             val gap = ui.unit * 2
-            addView(line(content.header, ui.smallPx, headerColor), LinearLayout.LayoutParams(MATCH, WRAP))
+            addView(line(content.displayHeader, ui.smallPx, headerColor), LinearLayout.LayoutParams(MATCH, WRAP))
             addView(
                 line(titleText, ui.bodyPx, titleColor),
                 LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = gap }
@@ -1202,7 +1228,7 @@ object OverlayController {
             includeFontPadding = false
         }
 
-        val title = line(content.header, 11f, colorHeader, bold = true).apply { letterSpacing = 0.12f }
+        val title = line(content.displayHeader, 11f, colorHeader, bold = true).apply { letterSpacing = 0.12f }
         val sender = line(content.title, 14f, colorTitle, bold = true)
         val message = line(content.message, 13f, colorMuted, bold = false).apply {
             maxLines = MESSAGE_MAX_LINES

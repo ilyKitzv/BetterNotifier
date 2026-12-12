@@ -465,6 +465,22 @@ class MainActivity : Activity() {
     // ----------------------------------------------------------- ABOUT page
 
     /** App name, version (from the installed package), the current year and the author. */
+    private var checking = false
+
+    private fun checkRelease(version: String) {
+        if (checking) return
+        checking = true
+        showBanner("CHECKING GITHUB...")
+        Thread {
+            val status = runCatching { releaseStatus(version, latestRelease()) }
+                .getOrDefault("COULD NOT CHECK GITHUB")
+            runOnUiThread {
+                checking = false
+                if (!isFinishing && !isDestroyed) showBanner(status)
+            }
+        }.start()
+    }
+
     private fun buildAboutPage(): View {
         val version = try {
             packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
@@ -490,9 +506,8 @@ class MainActivity : Activity() {
                         LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = ui.dp(16f) }
                     )
                     addView(row("VERSION", version).apply {
-                        // No update check exists yet; the button only confirms the version.
                         addView(
-                            ui.button("CHECK") { showBanner("VERSION $version IS UP TO DATE") },
+                            ui.button("CHECK GITHUB") { checkRelease(version) },
                             LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = ui.dp(20f) }
                         )
                     })
@@ -1130,11 +1145,9 @@ class MainActivity : Activity() {
         refreshStyle()
     }
 
-    /** The theme is kept per style, so this changes the style that is picked right now. */
     private fun chooseTheme(theme: ToastTheme) {
-        val style = ToastStyle.load(this)
-        ToastTheme.save(this, style, theme)
-        Log.i(TAG, "Toast theme for $style set to $theme")
+        ToastTheme.save(this, theme)
+        Log.i(TAG, "Toast theme set to $theme")
         refreshStyle()
     }
 
@@ -1151,7 +1164,7 @@ class MainActivity : Activity() {
         styleButtons.forEach { (style, button) -> button.isSelected = style == current }
         opacityButtons.forEach { (value, button) -> button.isSelected = value == solid }
         iconButtons.forEach { (value, button) -> button.isSelected = value == icon }
-        val theme = ToastTheme.load(this, current)
+        val theme = ToastTheme.load(this)
         themeButtons.forEach { (value, button) -> button.isSelected = value == theme }
 
         // Rebuild the previews so they show the chosen icon.
@@ -1172,7 +1185,7 @@ class MainActivity : Activity() {
         } else {
 "80%: SLIGHTLY SEE-THROUGH."
         }
-        styleNote.text = "THEME: SET FOR THE $current TOAST. EACH STYLE KEEPS ITS OWN.\n$iconLine\n$opacityLine"
+        styleNote.text = "THEME: SHARED BY MODERN AND RETRO.\n$iconLine\n$opacityLine"
     }
 
     @Suppress("DEPRECATION")
