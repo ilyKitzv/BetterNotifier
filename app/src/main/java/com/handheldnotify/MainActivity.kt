@@ -3,6 +3,8 @@ package com.handheldnotify
 import android.Manifest
 import android.animation.ValueAnimator
 import android.app.Activity
+import android.app.AlertDialog
+import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -10,6 +12,7 @@ import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.provider.Settings
 import android.text.TextUtils
 import android.util.Log
@@ -107,6 +110,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pendingApk = savedInstanceState?.getString("pendingApk")
         window.statusBarColor = Palette.INK_DARK
         window.navigationBarColor = Palette.INK_DARK
         selectedApps.addAll(AppSelection.load(this))
@@ -197,6 +201,7 @@ class MainActivity : Activity() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("pendingApk", pendingApk)
         super.onSaveInstanceState(outState)
         outState.putInt(STATE_PAGE, currentPage)
     }
@@ -466,19 +471,74 @@ class MainActivity : Activity() {
 
     /** App name, version (from the installed package), the current year and the author. */
     private var checking = false
+    private var updateDialog: AlertDialog? = null
+    private var pendingApk: String? = null
+    private val storageRequest = 101
 
     private fun checkRelease(version: String) {
-        if (checking) return
+        if (checking || pendingApk != null || updateDialog?.isShowing == true) return
         checking = true
         showBanner("CHECKING GITHUB...")
         Thread {
-            val status = runCatching { releaseStatus(version, latestRelease()) }
-                .getOrDefault("COULD NOT CHECK GITHUB")
+            val result = runCatching { latestRelease().takeIf { isNewerRelease(version, it.tag) } }
             runOnUiThread {
                 checking = false
-                if (!isFinishing && !isDestroyed) showBanner(status)
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val release = result.getOrNull()
+                when {
+                    result.isFailure -> showBanner("COULD NOT CHECK GITHUB")
+                    release == null -> showBanner("VERSION $version IS UP TO DATE")
+                    release.apkUrl == null -> showBanner("UPDATE ${release.tag}: NO MATCHING APK")
+                    else -> confirmDownload(version, release.tag, release.apkUrl)
+                }
             }
         }.start()
+    }
+
+    private fun confirmDownload(version: String, tag: String, url: String) {
+        updateDialog = AlertDialog.Builder(this)
+            .setTitle("Update available")
+            .setMessage("You have version $version. Download Better Notifier $tag to Downloads?")
+            .setNegativeButton("Later", null)
+            .setPositiveButton("Download") { _, _ ->
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+                    checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    pendingApk = url
+                    requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), storageRequest)
+                } else {
+                    downloadApk(url)
+                }
+            }
+            .setOnDismissListener { updateDialog = null }
+            .show()
+    }
+
+    override fun onDestroy() {
+        updateDialog?.dismiss()
+        super.onDestroy()
+    }
+
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, permissions, results)
+        if (code != storageRequest) return
+        val url = pendingApk ?: return
+        pendingApk = null
+        if (results.firstOrNull() == PackageManager.PERMISSION_GRANTED) downloadApk(url)
+        else showBanner("DOWNLOAD CANCELLED")
+    }
+
+    private fun downloadApk(url: String) {
+        runCatching {
+            val name = url.substringAfterLast('/')
+            val request = DownloadManager.Request(Uri.parse(url))
+                .setTitle(name)
+                .setMimeType("application/vnd.android.package-archive")
+                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+            getSystemService(DownloadManager::class.java)!!.enqueue(request)
+        }.onSuccess { showBanner("DOWNLOAD QUEUED IN DOWNLOADS") }
+            .onFailure { showBanner("COULD NOT START DOWNLOAD") }
     }
 
     private fun buildAboutPage(): View {
@@ -507,7 +567,7 @@ class MainActivity : Activity() {
                     )
                     addView(row("VERSION", version).apply {
                         addView(
-                            ui.button("CHECK GITHUB") { checkRelease(version) },
+                            ui.button("CHECK") { checkRelease(version) },
                             LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = ui.dp(20f) }
                         )
                     })

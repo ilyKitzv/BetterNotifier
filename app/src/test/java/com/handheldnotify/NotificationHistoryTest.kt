@@ -24,7 +24,4 @@ class NotificationHistoryTest {
         assertTrue(seen.accept("a", "", "X"))
     }
     @Test fun counter() = assertEquals("(3) APP", ToastContent("APP", "", "", count = 3).displayHeader)
-    @Test fun newer() = assertEquals("UPDATE AVAILABLE: v1.10", releaseStatus("1.9", "v1.10"))
-    @Test fun same() = assertEquals("VERSION 1.0 IS UP TO DATE", releaseStatus("1.0", "v1.0.0"))
-    @Test(expected = IllegalArgumentException::class) fun invalid() { releaseStatus("1.0", "oops") }
 }

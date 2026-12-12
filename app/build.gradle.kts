@@ -15,8 +15,8 @@ android {
         // API-dependent calls are guarded at runtime.
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.1.1"
     }
 
     // The release key lives outside version control: keystore.properties and release.jks in
