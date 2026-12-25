@@ -1,0 +1,77 @@
+/* The look of the app: a checkered field, a cream panel, square pixel borders. */
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("vendor/press_start_2p.ttf");
+  font-display: swap;
+}
+:root {
+  --ink: #1f2a52; --ink-dark: #141b3a; --muted: #5b6488;
+  --cream: #fbf3dc; --cream-shade: #e3d5b0;
+  --gold: #ffd866; --gold-light: #fff0b0; --gold-shade: #e0b040;
+  --field: #4b8db6; --field-light: #5b9dc4; --good: #1f7a48;
+  --px: 4px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh;
+  padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+  background: var(--field) repeating-conic-gradient(var(--field-light) 0 25%, var(--field) 0 50%) 0 0 / 48px 48px;
+  color: var(--ink); font: 17px/1.5 system-ui, sans-serif;
+  display: flex; flex-direction: column; align-items: center; gap: 24px;
+}
+main, footer { width: 100%; max-width: 440px; }
+main {
+  background: var(--cream); padding: 24px 20px; margin: var(--px);
+  /* Four bars instead of a border leave the corners out, like the boxes in the app. */
+  box-shadow: 0 calc(-1 * var(--px)) var(--ink), 0 var(--px) var(--ink),
+    calc(-1 * var(--px)) 0 var(--ink), var(--px) 0 var(--ink),
+    inset 0 calc(-1 * var(--px)) var(--cream-shade);
+}
+h1, h2, button, .button { font-family: "Press Start 2P", monospace; font-weight: 400; }
+h1 { font-size: 16px; line-height: 1.5; margin: 0 0 20px; }
+h2 { font-size: 14px; line-height: 1.7; margin: 0 0 12px; }
+p { margin: 0 0 16px; }
+ol { margin: 0 0 16px; padding-left: 1.4em; }
+li + li { margin-top: 8px; }
+
+/* Setup progress is a battery that charges. */
+.battery {
+  display: flex; gap: var(--px); width: 132px; height: 56px; padding: 8px;
+  margin: var(--px) 0 32px var(--px); position: relative;
+  box-shadow: 0 calc(-1 * var(--px)) var(--ink), 0 var(--px) var(--ink),
+    calc(-1 * var(--px)) 0 var(--ink), var(--px) 0 var(--ink);
+}
+.battery::after {
+  content: ""; position: absolute; left: calc(100% + var(--px)); top: 16px;
+  width: 8px; height: 24px; background: var(--ink);
+}
+.battery i { flex: 1; background: var(--cream-shade); }
+.battery[data-level="1"] i:nth-child(-n+1), .battery[data-level="2"] i:nth-child(-n+2),
+.battery[data-level="3"] i:nth-child(-n+3) { background: var(--gold-shade); }
+.battery[data-level="4"] i { background: var(--good); }
+
+button, .button {
+  display: block; width: calc(100% - 2 * var(--px)); margin: 16px var(--px); min-height: 52px; padding: 16px 12px;
+  border: 0; border-radius: 0; background: var(--gold); color: var(--ink);
+  font-size: 12px; line-height: 1.6; text-align: center; text-decoration: none; cursor: pointer;
+  box-shadow: 0 calc(-1 * var(--px)) var(--ink), 0 var(--px) var(--ink),
+    calc(-1 * var(--px)) 0 var(--ink), var(--px) 0 var(--ink),
+    inset 0 var(--px) var(--gold-light), inset 0 calc(-1 * var(--px)) var(--gold-shade);
+}
+button:active, .button:active { background: var(--gold-shade); }
+button.quiet { background: var(--cream); box-shadow: 0 calc(-1 * var(--px)) var(--ink), 0 var(--px) var(--ink),
+    calc(-1 * var(--px)) 0 var(--ink), var(--px) 0 var(--ink); }
+button.quiet:active { background: var(--cream-shade); }
+:focus-visible { outline: 3px solid var(--ink-dark); outline-offset: 8px; }
+video { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--ink-dark); }
+label { display: block; margin-bottom: 4px; }
+textarea {
+  width: 100%; padding: 10px; border: var(--px) solid var(--ink); border-radius: 0;
+  background: #fff; color: var(--ink); font: 16px/1.4 system-ui, sans-serif;
+}
+#message { margin: 16px 0 0; font-weight: 600; }
+#message:empty { display: none; }
+footer { background: var(--ink); color: var(--cream); padding: 16px 20px; font-size: 15px; }
+footer p { margin: 0; }
+footer a { color: var(--gold); }

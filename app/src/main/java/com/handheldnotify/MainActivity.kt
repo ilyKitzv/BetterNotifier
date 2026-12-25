@@ -24,10 +24,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.LinearInterpolator
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.handheldnotify.phone.PhonePage
+import com.handheldnotify.phone.PhonePairing
 import com.handheldnotify.ui.BoxColors
 import com.handheldnotify.ui.BoxStyle
 import com.handheldnotify.ui.CheckBoxDrawable
@@ -40,8 +43,9 @@ import kotlin.math.min
 /**
  * BetterNotifier setup screen, styled like a handheld RPG menu.
  *
- * Three pages: SETUP (permissions, service, test toasts), APPS (which apps' notifications
- * become toasts) and STYLE (pick the look of the toast).
+ * Pages: SETUP (permissions, service, test toasts), APPS (which apps' notifications become
+ * toasts), STYLE and PLACE (look and position of the toast), REPLY, PHONE (tell a phone when
+ * the console is charged) and ABOUT.
  * L1 / R1 switch pages; D-pad and A work through normal view focus.
  */
 class MainActivity : Activity() {
@@ -89,6 +93,7 @@ class MainActivity : Activity() {
     private val recordedKeys = ArrayList<Int>()
     private val recordHeld = HashSet<Int>()
     private lateinit var placeNote: TextView
+    private lateinit var phonePage: PhonePage
 
     /** Width of the window this activity is actually shown in, whichever screen that is. */
     private val windowWidthPx: Int
@@ -154,6 +159,8 @@ class MainActivity : Activity() {
         pages += page(buildStylePage())
         pages += page(buildPlacePage())
         pages += page(buildReplyPage())
+        phonePage = PhonePage(this, ui, builtFor, ::showBanner)
+        pages += page(phonePage.view)
         pages += page(buildAboutPage())
         pages.forEach { content.addView(it, MATCH, MATCH) }
 
@@ -210,11 +217,17 @@ class MainActivity : Activity() {
         super.onResume()
         refreshSetup()
         refreshReply()
+        phonePage.refresh()
+        PhonePairing.onChange = { message ->
+            phonePage.refresh()
+            message?.let(::showBanner)
+        }
         startField()
     }
 
     override fun onPause() {
         stopRecordingShortcut(save = false)
+        PhonePairing.onChange = null
         fieldAnimator?.cancel()
         fieldAnimator = null
         super.onPause()
@@ -311,7 +324,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             val gap = ui.unit
             addView(ui.tag("L1"), LinearLayout.LayoutParams(WRAP, WRAP).apply { marginEnd = gap * 2 })
-            listOf("SETUP", "APPS", "STYLE", "PLACE", "REPLY", "ABOUT").forEachIndexed { index, label ->
+            listOf("SETUP", "APPS", "STYLE", "PLACE", "REPLY", "PHONE", "ABOUT").forEachIndexed { index, label ->
                 val tab = ui.button(label, BoxStyle.TAB) { selectPage(index) }
                 tabs += tab
                 addView(tab, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginEnd = gap })
@@ -335,7 +348,14 @@ class MainActivity : Activity() {
             } else {
                 orientation = LinearLayout.VERTICAL
                 addView(title, LinearLayout.LayoutParams(WRAP, WRAP))
-                addView(tabRow, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = ui.dp(8f) })
+                // On a narrow window the row can be wider than the screen; then it scrolls.
+                addView(
+                    HorizontalScrollView(context).apply {
+                        isHorizontalScrollBarEnabled = false
+                        addView(tabRow, ViewGroup.LayoutParams(WRAP, WRAP))
+                    },
+                    LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = ui.dp(8f) }
+                )
             }
         }
     }
@@ -516,6 +536,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         updateDialog?.dismiss()
+        if (isFinishing) PhonePairing.cancel()
         super.onDestroy()
     }
 
@@ -837,9 +858,14 @@ class MainActivity : Activity() {
 
     private fun selectPage(index: Int) {
         if (index == PAGE_PLACE) refreshPlace()
+        if (index == PAGE_PHONE) phonePage.refresh()
         currentPage = index
         pages.forEachIndexed { i, page -> page.visibility = if (i == index) View.VISIBLE else View.GONE }
         tabs.forEachIndexed { i, tab -> tab.isSelected = i == index }
+        tabs[index].run {
+            // Once laid out: bring the tab into view when the row scrolls.
+            post { requestRectangleOnScreen(android.graphics.Rect(0, 0, width, height)) }
+        }
         if (index == PAGE_APPS && !appsLoaded) loadApps()
     }
 
@@ -1261,6 +1287,7 @@ class MainActivity : Activity() {
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
         const val PAGE_APPS = 1
         const val PAGE_PLACE = 3
+        const val PAGE_PHONE = 5
         const val ICON_GRID = 16
         const val STATE_PAGE = "page"
     }
