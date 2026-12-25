@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- The page may load only its own files and may not send anything in the background. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#4b8db6">
+<meta name="description" content="Get a notification on your phone when your Android handheld is charged.">
+<title>Better Notifier</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Better Notifier</h1>
+  <div class="battery" id="battery" role="img" aria-label="Setup progress" data-level="0"><i></i><i></i><i></i><i></i></div>
+
+  <section data-step="install" hidden>
+    <h2>Add this page to your Home Screen</h2>
+    <p>An iPhone delivers notifications only from pages kept there.</p>
+    <ol>
+      <li>Tap the Share button of your browser.</li>
+      <li>Choose “Add to Home Screen”, then “Add”.</li>
+      <li>Open Better Notifier from the Home Screen and scan the code on the console again.</li>
+    </ol>
+    <button type="button" class="quiet" data-copy-offer hidden>Copy the pairing code</button>
+  </section>
+
+  <section data-step="scan" hidden>
+    <h2 id="scan-title">Pair with your console</h2>
+    <div data-check hidden>
+      <a class="button" target="_blank" rel="noopener noreferrer">Check battery</a>
+      <p>Opens a page on your console with its battery level. Both must be on the same Wi-Fi.</p>
+    </div>
+    <p id="scan-text">On the console, open Better Notifier, go to PHONE and choose PAIR A PHONE. Then scan the code it shows.</p>
+    <button type="button" id="scan">Scan the code</button>
+    <button type="button" class="quiet" id="show-paste">Paste the code instead</button>
+    <div id="paste" hidden>
+      <label for="paste-field">Pairing code</label>
+      <textarea id="paste-field" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <button type="button" id="use-paste">Use this code</button>
+    </div>
+    <button type="button" class="quiet" id="forget" hidden>Turn off notifications</button>
+  </section>
+
+  <section data-step="camera" hidden>
+    <h2>Point the camera at the code</h2>
+    <video id="video" playsinline muted></video>
+    <button type="button" class="quiet" id="stop">Cancel</button>
+  </section>
+
+  <section data-step="allow" hidden>
+    <h2>Allow notifications</h2>
+    <p>Your phone will ask for permission. The console uses it to tell you that it is charged.</p>
+    <button type="button" id="allow">Turn on notifications</button>
+  </section>
+
+  <section data-step="send" hidden>
+    <h2>Finish on the console</h2>
+    <div id="send-direct">
+      <p>This opens a page on your console over Wi-Fi. If the browser warns that the connection is not secure, you can go on: the pairing data is already encrypted.</p>
+      <a class="button" id="send" target="_blank" rel="noopener noreferrer">Send to the console</a>
+    </div>
+    <div id="send-copy">
+      <p id="copy-text">Page does not open? Copy this code, get it to the console, for example in a message to yourself, and choose PASTE CODE there. Only your console can read it.</p>
+      <button type="button" class="quiet" id="copy-answer">Copy the code</button>
+    </div>
+  </section>
+
+  <section data-step="done" hidden>
+    <h2>Paired</h2>
+    <p>The test notification arrived. You can close this page; keep its icon and the notification permission.</p>
+    <div data-check hidden>
+      <a class="button" target="_blank" rel="noopener noreferrer">Check battery</a>
+      <p>Opens a page on your console with its battery level. Both must be on the same Wi-Fi.</p>
+    </div>
+    <button type="button" class="quiet" id="again">Pair again</button>
+  </section>
+
+  <section data-step="unsupported" hidden>
+    <h2>This browser cannot receive notifications</h2>
+    <p>On an iPhone, update to iOS 16.4 or newer. On Android, open this page in Chrome or Firefox, outside private mode.</p>
+  </section>
+
+  <section data-step="blocked" hidden>
+    <h2>Notifications are blocked</h2>
+    <p>Allow them for Better Notifier in your phone's settings, then open this page again.</p>
+  </section>
+
+  <p id="message" role="status" aria-live="polite"></p>
+</main>
+<footer>
+  <p>No account and no server in between: the console sends its battery level to your phone through the push service of your browser, encrypted. <a href="https://github.com/ilyKitzv/BetterNotifier">Source code</a></p>
+</footer>
+<script src="vendor/jsQR.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

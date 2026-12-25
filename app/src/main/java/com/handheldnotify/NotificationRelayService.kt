@@ -16,6 +16,8 @@ import android.content.BroadcastReceiver
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.PowerManager
+import com.handheldnotify.phone.BatteryCheck
+import com.handheldnotify.phone.ChargeMonitor
 
 /**
  * Turns notifications from the apps picked on the APPS page into toasts.
@@ -38,10 +40,15 @@ class NotificationRelayService : NotificationListenerService() {
     override fun onCreate() {
         super.onCreate()
         registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF))
+        // Rides along because this service is always running; gets no notification data.
+        ChargeMonitor.start(this)
+        BatteryCheck.start(this)
     }
 
     override fun onDestroy() {
         unregisterReceiver(screenOff)
+        ChargeMonitor.stop()
+        BatteryCheck.stop()
         super.onDestroy()
     }
 

@@ -2,10 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <!-- Manual release checks and user-confirmed APK downloads. -->
+    <!-- Manual release checks, user-confirmed APK downloads, and the optional charge alert
+         sent to a paired phone (com.handheldnotify.phone). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Finish sending the charge alert while the screen is off. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!-- Lets the APPS page list installed apps that have a launcher entry. -->
     <queries>

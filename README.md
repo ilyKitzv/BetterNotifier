@@ -16,6 +16,7 @@ Better Notifier turns the notifications of the apps you pick into small toasts d
 - **Two looks.** A modern style and a pixel-art retro style, each with a dark and a light theme.
 - **Less noise.** Your own messages never raise a toast, and conversations you have read or answered are removed from the notification bar.
 - **Offline-aware.** If the console has no connection, a reply is held back with a warning instead of being reported as sent.
+- **Charge alert on your phone** _(optional, new)_. Pair an iPhone or an Android phone and it gets a notification when the console is charged. See [Phone alerts](#phone-alerts).
 - **Light on the console.** It waits quietly in the background and does no work until a notification arrives.
 
 ## Screenshots
@@ -72,9 +73,26 @@ Better Notifier turns the notifications of the apps you pick into small toasts d
 
 **If a switch is greyed out:** Android blocks notification access and accessibility services for apps installed from a file. Open Android _Settings → Apps → Better Notifier_, tap the three-dot menu in the corner and choose **Allow restricted settings**, then try again.
 
+## Phone alerts
+
+Better Notifier can tell your phone that the console is charged. There is no account, no server to run and nothing to install from a store: the phone uses [a small web page](https://ilykitzv.github.io/BetterNotifier/) from this repository.
+
+1. On the console, open **PHONE** and choose **PAIR A PHONE**. A code appears.
+2. Scan it with the phone's camera and open the page.
+   - **iPhone** (iOS 16.4 or newer): add the page to the Home Screen, open it from there and scan the code again.
+   - **Android**: Chrome or Firefox is enough.
+3. Turn on notifications and choose **Send to the console**. Both devices must be on the same Wi-Fi for this step; otherwise copy the code and use **PASTE CODE** on the console.
+4. A test notification arrives. Pick the level that counts as charged: 80, 90, 95 or 100%.
+
+To see the level at any time, open the page on the phone and choose **Check battery**. This works while both devices are on the same Wi-Fi; **CHECK FROM PHONE** on the console switches it off. If your router gives the console a new address, pair again.
+
+You get one notification per charge, when the level rises to your threshold. The console must be switched on (sleeping is fine) and connected to the internet. If you limit charging in the system settings, choose a level at or below that limit.
+
+One console is paired with one phone at a time.
+
 ## How it works
 
-Better Notifier does not connect to Discord or any other service. It only uses what Android already shows in a notification.
+Better Notifier does not connect to Discord or any other chat service. It only uses what Android already shows in a notification.
 
 1. A notification arrives from one of the apps you picked.
 2. Better Notifier draws it as a toast on top of your game.
@@ -95,8 +113,13 @@ Better Notifier does not connect to Discord or any other service. It only uses w
 | Notification access                | See the notifications of the apps you picked                           |
 | Accessibility service _(optional)_ | The controller shortcut, and opening the keyboard on the bottom screen |
 | Network state                      | Warn you when you try to reply without a connection                    |
+| Internet                           | Check for updates when you ask for it; send the optional charge alert  |
+| Keep awake                         | Finish sending the charge alert while the screen is off                |
 
-Better Notifier has no internet access. Your messages stay on the console and are not saved to storage.
+Your notifications and messages stay on the console and are not saved to storage. Better Notifier uses the internet for two things only:
+
+- **Updates**, when you press CHECK on the ABOUT page: it asks GitHub for the latest release.
+- **The charge alert**, only after you pair a phone: it sends the console's model name and battery level, encrypted so that only your phone can read them, through the push service of the phone's browser (Apple, Google, Mozilla or Microsoft). That service can see when a message is sent and from which internet address, not what it says.
 
 ## Building from source
 
@@ -110,7 +133,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## Status
 
-Version 1.0. Verified on the AYN Thor with Discord direct messages. Other chat apps use the same standard notification features and are expected to work, but have not been tested yet; group chats and server channels are untested as well.
+Version 1.2. Verified on the AYN Thor with Discord direct messages. Other chat apps use the same standard notification features and are expected to work, but have not been tested yet; group chats and server channels are untested as well.
 
 ## Author
 
